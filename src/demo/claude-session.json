@@ -1,0 +1,491 @@
+{
+ "agent": "Claude",
+ "recorded": "2026-12-08T13:29:13.132Z",
+ "note": "Claude's v0.3 build: every pin wired, grounds included, through the MCP bridge, 8 Dec 2026",
+ "calls": [
+  {
+   "t": 1796736573260,
+   "tool": "clear",
+   "args": {},
+   "ok": true
+  },
+  {
+   "t": 1796736573310,
+   "tool": "name_project",
+   "args": {
+    "name": "Parking sensor (Claude, pin by pin)"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736573488,
+   "tool": "set_state",
+   "args": {
+    "state": "thinking"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736573734,
+   "tool": "gesture",
+   "args": {
+    "name": "think"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736574970,
+   "tool": "say",
+   "args": {
+    "text": "Same parking sensor, but now every pin gets its own wire. Grounds too."
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736577168,
+   "tool": "gesture",
+   "args": {
+    "name": "none"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736578306,
+   "tool": "say",
+   "args": {
+    "text": ""
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736578493,
+   "tool": "set_state",
+   "args": {
+    "state": "working"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736578677,
+   "tool": "move_to",
+   "args": {
+    "x": -5,
+    "z": 2.2
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736584200,
+   "tool": "move_to",
+   "args": {
+    "x": -2.4,
+    "z": 2
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736588378,
+   "tool": "place_part",
+   "args": {
+    "type": "led",
+    "x": -1.6,
+    "z": 3.2,
+    "id": "led1",
+    "name": "Red warning LED"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736588569,
+   "tool": "point_at",
+   "args": {
+    "target": "led1.A"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736589812,
+   "tool": "connect",
+   "args": {
+    "from": "D25",
+    "to": "led1.A"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736590025,
+   "tool": "add_resistor",
+   "args": {
+    "wire": "w1",
+    "ohms": 220
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736590248,
+   "tool": "point_at",
+   "args": {
+    "target": "led1.K"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736591547,
+   "tool": "connect",
+   "args": {
+    "from": "GND2",
+    "to": "led1.K"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736601357,
+   "tool": "point_at",
+   "args": {
+    "target": null
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736602526,
+   "tool": "move_to",
+   "args": {
+    "x": -5,
+    "z": -2.6
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736607780,
+   "tool": "move_to",
+   "args": {
+    "x": 0.6,
+    "z": -4.6
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736613241,
+   "tool": "place_part",
+   "args": {
+    "type": "sensor5v",
+    "x": 1.4,
+    "z": -3.3,
+    "id": "sens1"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736613455,
+   "tool": "connect",
+   "args": {
+    "from": "VIN",
+    "to": "sens1.VCC"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736613658,
+   "tool": "connect",
+   "args": {
+    "from": "D26",
+    "to": "sens1.TRIG"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736613863,
+   "tool": "connect",
+   "args": {
+    "from": "D33",
+    "to": "sens1.ECHO"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736614081,
+   "tool": "run_checks",
+   "args": {}
+  },
+  {
+   "t": 1796736620421,
+   "tool": "set_state",
+   "args": {
+    "state": "warning"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736620512,
+   "tool": "point_at",
+   "args": {
+    "target": "sens1.GND"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736621745,
+   "tool": "say",
+   "args": {
+    "text": "Last time I could not wire this. Now I can: sensor GND to the board ground."
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736621940,
+   "tool": "connect",
+   "args": {
+    "from": "GND",
+    "to": "sens1.GND"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736622167,
+   "tool": "point_at",
+   "args": {
+    "target": "sens1.ECHO"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736623380,
+   "tool": "say",
+   "args": {
+    "text": "ECHO is 5 V into a 3.3 V pin. Divider on w5."
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736623578,
+   "tool": "add_divider",
+   "args": {
+    "wire": "w5"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736623799,
+   "tool": "set_state",
+   "args": {
+    "state": "working"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736632766,
+   "tool": "point_at",
+   "args": {
+    "target": null
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736633883,
+   "tool": "say",
+   "args": {
+    "text": ""
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736634073,
+   "tool": "move_to",
+   "args": {
+    "x": 4.4,
+    "z": -3.6
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736639349,
+   "tool": "place_part",
+   "args": {
+    "type": "ledstrip",
+    "x": 5,
+    "z": -2.4,
+    "id": "strip1"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736639586,
+   "tool": "move_to",
+   "args": {
+    "near": "strip1"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736640763,
+   "tool": "pick_up",
+   "args": {
+    "part": "strip1"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736642195,
+   "tool": "move_to",
+   "args": {
+    "x": 4.6,
+    "z": 1
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736647572,
+   "tool": "move_to",
+   "args": {
+    "x": 2.6,
+    "z": 2.2
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736652831,
+   "tool": "put_down",
+   "args": {
+    "x": 2.4,
+    "z": 3.4
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736654069,
+   "tool": "external_power",
+   "args": {
+    "part": "strip1"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736654280,
+   "tool": "say",
+   "args": {
+    "text": "The strip gets its own 5 V supply. Its ground still has to join the ESP32 ground."
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736654532,
+   "tool": "point_at",
+   "args": {
+    "target": "strip1.GND"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736655760,
+   "tool": "connect",
+   "args": {
+    "from": "GND3",
+    "to": "strip1.GND"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736655973,
+   "tool": "point_at",
+   "args": {
+    "target": "strip1.DIN"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736657258,
+   "tool": "connect",
+   "args": {
+    "from": "D27",
+    "to": "strip1.DIN"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736657469,
+   "tool": "point_at",
+   "args": {
+    "target": null
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736658862,
+   "tool": "run_checks",
+   "args": {}
+  },
+  {
+   "t": 1796736666492,
+   "tool": "set_state",
+   "args": {
+    "state": "explaining"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736666526,
+   "tool": "move_to",
+   "args": {
+    "near": "wall:levelshift"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736671780,
+   "tool": "point_at",
+   "args": {
+    "target": "wall:levelshift"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736672959,
+   "tool": "say",
+   "args": {
+    "text": "One warning left: 3.3 V data into a 5 V strip. Your level converter fixes it. It joins the bench once it has pins."
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736675164,
+   "tool": "point_at",
+   "args": {
+    "target": null
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736676518,
+   "tool": "move_to",
+   "args": {
+    "x": -0.4,
+    "z": 5.2
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736681906,
+   "tool": "set_state",
+   "args": {
+    "state": "done"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736682134,
+   "tool": "gesture",
+   "args": {
+    "name": "explain"
+   },
+   "ok": true
+  },
+  {
+   "t": 1796736683486,
+   "tool": "say",
+   "args": {
+    "text": "Every pin wired, grounds included. Pin code is generated from the wiring."
+   },
+   "ok": true
+  }
+ ]
+}
