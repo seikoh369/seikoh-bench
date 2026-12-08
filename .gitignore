@@ -3,3 +3,7 @@ dist/
 dist-single/
 bridge/sessions/
 .env
+visit/shots/
+visit/*.log
+visit/before.json
+visit/after.json
