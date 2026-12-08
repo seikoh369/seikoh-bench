@@ -1,0 +1,153 @@
+{
+  "note": "Max's tool wall. Edit this list to match your real gear: id (unique, no spaces), name, kind, from, status, specs, and bench (a bench part type if it can go on the mat today: led, sensor5v, ledstrip).",
+  "items": [
+    {
+      "id": "uno",
+      "name": "Arduino Uno",
+      "kind": "board",
+      "from": "own",
+      "status": "owned",
+      "specs": "ATmega328P · 5 V logic · 14 digital / 6 analog pins · 20 mA per pin (40 mA abs. max)"
+    },
+    {
+      "id": "dfrduino",
+      "name": "DFRobot DFRduino Uno v3.0",
+      "kind": "board",
+      "from": "own",
+      "status": "owned",
+      "specs": "Uno-compatible · 5 V logic"
+    },
+    {
+      "id": "mega",
+      "name": "Arduino Mega 2560",
+      "kind": "board",
+      "from": "own",
+      "status": "owned",
+      "specs": "ATmega2560 · 5 V logic · 54 digital / 16 analog pins"
+    },
+    {
+      "id": "cyd",
+      "name": "ESP32 CYD 2.8\" touchscreen",
+      "kind": "board",
+      "from": "Altronics",
+      "status": "owned · shot timer, squat counter",
+      "specs": "ESP32 · 3.3 V logic · 320×240 touch TFT · microSD (32 GB fitted)"
+    },
+    {
+      "id": "esp32b",
+      "name": "ESP32 dev board (second)",
+      "kind": "board",
+      "from": "Altronics",
+      "status": "owned",
+      "specs": "ESP32 · 3.3 V logic · WiFi + Bluetooth"
+    },
+    {
+      "id": "epaper",
+      "name": "Waveshare ESP32-S3 1.4\" e-paper",
+      "kind": "board",
+      "from": "Waveshare",
+      "status": "planned ×2 (Rook & Luma)",
+      "specs": "ESP32-S3 · black/white e-paper · touch · battery"
+    },
+    {
+      "id": "lcdkeypad",
+      "name": "DFRobot LCD Keypad Shield",
+      "kind": "shield",
+      "from": "own",
+      "status": "owned · Dino game",
+      "specs": "16×2 LCD · 5 buttons on one analog pin"
+    },
+    {
+      "id": "motorshield",
+      "name": "Motor Shield v2.0",
+      "kind": "shield",
+      "from": "own",
+      "status": "owned",
+      "specs": "Drives DC motors and steppers; motor power separate from logic"
+    },
+    {
+      "id": "mpu6050",
+      "name": "MPU6050 accel + gyro",
+      "kind": "sensor",
+      "from": "kit",
+      "status": "owned · on the CYD",
+      "specs": "I²C · 3.3–5 V module · 6-axis",
+      "bench": "mpu6050"
+    },
+    {
+      "id": "hcsr04",
+      "name": "HC-SR04 distance sensor",
+      "kind": "sensor",
+      "from": "sample",
+      "status": "sample part",
+      "specs": "5 V · echo pin outputs 5 V",
+      "bench": "sensor5v"
+    },
+    {
+      "id": "ledstrip",
+      "name": "LED strip",
+      "kind": "strip",
+      "from": "Altronics",
+      "status": "owned · LED lights project",
+      "specs": "addressable strip · 5 V · up to ~60 mA per LED at full white",
+      "bench": "ledstrip"
+    },
+    {
+      "id": "levelshift",
+      "name": "Level converter board",
+      "kind": "module",
+      "from": "Altronics",
+      "status": "owned",
+      "specs": "3.3 V ↔ 5 V logic shifting"
+    },
+    {
+      "id": "led",
+      "name": "LEDs (assorted)",
+      "kind": "passive",
+      "from": "kit",
+      "status": "kit",
+      "specs": "~2 V forward · 20 mA · always use a resistor",
+      "bench": "led"
+    },
+    {
+      "id": "resistors",
+      "name": "Resistors",
+      "kind": "passive",
+      "from": "Altronics + kit",
+      "status": "owned",
+      "specs": "220 Ω–10 kΩ"
+    },
+    {
+      "id": "capacitor",
+      "name": "Capacitor",
+      "kind": "passive",
+      "from": "Altronics",
+      "status": "owned",
+      "specs": "bulk cap for the LED strip supply"
+    },
+    {
+      "id": "barrel",
+      "name": "Male barrel plug",
+      "kind": "power",
+      "from": "Altronics",
+      "status": "owned",
+      "specs": "for a 5 V supply into the LED strip"
+    },
+    {
+      "id": "wires",
+      "name": "Jumper wires",
+      "kind": "wire",
+      "from": "kit",
+      "status": "owned",
+      "specs": "male–male, male–female"
+    },
+    {
+      "id": "kit",
+      "name": "Arduino kit sensors",
+      "kind": "box",
+      "from": "kit",
+      "status": "owned",
+      "specs": "assorted sensors (list them here)"
+    }
+  ]
+}

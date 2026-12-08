@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SEIKOH Bench</title>
+  <link rel="artifact-thumbnail" href="thumb.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <main class="app">
+    <section id="stage" aria-label="3D workbench">
+      <div class="hud">
+        <h1>SEIKOH Bench <span>pre-flight check</span></h1>
+        <p id="sel">Tap a part or pin on the bench.</p>
+      </div>
+      <button id="view" class="ghost" title="Walk back to the start">Reset view</button>
+      <p id="walkHint" class="walk-hint"><span class="keys-hint"><b>W A S D</b> walk · <b>drag</b> to look · <b>Space</b> up · <b>Shift</b> down · <b>click</b> to pick</span><span class="touch-hint"><b>Stick</b> to walk · <b>drag</b> to look · <b>▲▼</b> fly · <b>tap</b> to pick</span></p>
+      <div id="toast" class="toast" role="alert"></div>
+    </section>
+    <aside class="panel">
+      <section id="wallcard" class="wallcard" hidden aria-live="polite"></section>
+      <section class="agent" aria-label="AI on the bench">
+        <div class="agent-top"><span id="agentState">Claude · idle</span><span id="bridge" data-s="off">Bridge off</span></div>
+        <button id="replay">Watch Claude build it</button>
+      </section>
+      <section class="corner" aria-label="Claude's corner">
+        <div class="agent-top"><b>Claude's corner</b><span id="cornerCount"></span></div>
+        <p id="lastVisit" class="last-visit">No visits yet.</p>
+        <button id="toCorner" class="ghost">Go to Claude's corner</button>
+        <details><summary>Leave Claude a note</summary>
+          <form id="noteForm" class="note-form">
+            <input id="noteTitle" maxlength="40" placeholder="Title" aria-label="Note title" required />
+            <textarea id="noteText" rows="3" maxlength="280" placeholder="Question, idea or request. Claude reads it on the next visit." aria-label="Note text" required></textarea>
+            <button type="submit">Pin it</button>
+          </form>
+        </details>
+        <details><summary id="galleryCount">Gallery (0)</summary><ul id="gallery" class="gallery"></ul></details>
+        <details><summary>Room file</summary>
+          <p class="hint" id="roomStatus">Not saved yet.</p>
+          <textarea id="roomText" rows="3" placeholder="Paste a room file here to load it" aria-label="Room file"></textarea>
+          <div class="btns"><button id="roomCopy" class="ghost">Copy room</button><button id="roomLoad" class="ghost">Load room</button></div>
+        </details>
+      </section>
+      <p id="sample" class="sample">Sample project: an ESP32 parking sensor, wired with mistakes on purpose.</p>
+      <h2 id="verdict" class="verdict">Checking…</h2>
+      <ul id="report" class="report"></ul>
+      <div id="walk" class="walk"></div>
+      <details class="codebox">
+        <summary>Pin code (generated from the wiring)</summary>
+        <pre id="code"></pre>
+        <button id="copyCode" class="ghost">Copy pin code</button>
+      </details>
+      <details class="logbox" open>
+        <summary>Scene actions</summary>
+        <p class="hint">Every change is an action on one scene file. You and the AI use the same actions.</p>
+        <ol id="log" class="log"></ol>
+      </details>
+      <div class="btns tools"><button id="undo" class="ghost">Undo</button><button id="empty" class="ghost">Empty bench</button><button id="reset" class="ghost">Reload sample</button></div>
+      <button id="quality" class="ghost quality">Quality: high</button>
+    </aside>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

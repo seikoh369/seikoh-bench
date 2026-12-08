@@ -1,0 +1,19 @@
+{
+  "note": "SEIKOH Bench parts library. Each part has real pins. role: power (needs a supply), gnd, in (the board drives it), out (it drives the board), sda/scl (I2C). v = [min, max] supply volts for power pins; outV = volts a signal pin outputs. Add parts here; a bigger engine reads the same file.",
+  "board": {
+    "id": "esp32-devkit", "name": "ESP32 DevKit (30-pin)", "logicV": 3.3, "pinmA": 20,
+    "power": { "3V3": 3.3, "VIN": 5 }, "ground": ["GND", "GND2", "GND3"],
+    "inputOnly": ["D34", "D35", "VP", "VN"], "strapping": ["D0", "D2", "D5", "D12", "D15"], "avoid": ["TX", "RX", "EN"],
+    "gpio": { "VP": 36, "VN": 39, "D34": 34, "D35": 35, "D32": 32, "D33": 33, "D25": 25, "D26": 26, "D27": 27, "D14": 14, "D12": 12, "D23": 23, "D22": 22, "TX": 1, "RX": 3, "D21": 21, "D19": 19, "D18": 18, "D5": 5, "D17": 17, "D16": 16, "D4": 4, "D0": 0, "D2": 2 }
+  },
+  "parts": {
+    "led": { "name": "LED", "mA": 20, "draw": "led",
+      "pins": [ { "id": "A", "label": "+", "role": "in", "required": true, "needsResistor": true }, { "id": "K", "label": "−", "role": "gnd", "required": true } ] },
+    "sensor5v": { "name": "HC-SR04 distance sensor", "mA": 15, "draw": "hcsr04",
+      "pins": [ { "id": "VCC", "role": "power", "v": [4.5, 5.5], "required": true }, { "id": "TRIG", "role": "in", "required": true }, { "id": "ECHO", "role": "out", "outV": 5, "required": true }, { "id": "GND", "role": "gnd", "required": true } ] },
+    "ledstrip": { "name": "WS2812 strip, 10 LEDs", "mA": 600, "draw": "strip", "dataNeedsHigh": true,
+      "pins": [ { "id": "5V", "role": "power", "v": [3.5, 5.5], "best": 5, "required": true }, { "id": "DIN", "role": "in", "required": true }, { "id": "GND", "role": "gnd", "required": true } ] },
+    "mpu6050": { "name": "MPU6050 accel + gyro", "mA": 4, "draw": "mpu",
+      "pins": [ { "id": "VCC", "role": "power", "v": [3.0, 5.5], "required": true }, { "id": "GND", "role": "gnd", "required": true }, { "id": "SCL", "role": "scl", "required": true }, { "id": "SDA", "role": "sda", "required": true } ] }
+  }
+}
