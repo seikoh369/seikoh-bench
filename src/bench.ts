@@ -246,7 +246,59 @@ export class Bench {
   }
 
   /** render what a viewer sees: 'eyes' = from the avatar's head, 'user' = the user's camera, 'overview' = top-down */
-  look(view: 'eyes' | 'user' | 'overview' | 'me' | 'face' | 'corner' = 'eyes', w = 768, h = 480): string {
+  lastReport = '';
+  /** What the look camera can and can't see: cut off at the frame edge, hidden behind something, text that doesn't fit.
+   *  Objects are grouped by userData.id: parts, room items (room:<id>), wall gear (wall:<id>) and avatars (@Name). */
+  private visibility(cam: THREE.PerspectiveCamera): string {
+    const partIds = new Set((this.state?.parts ?? []).map(p => p.id));
+    const keep = (id: string) => id.startsWith('room:') || id.startsWith('wall:') || id.startsWith('@') || partIds.has(id);
+    const groups = new Map<string, THREE.Object3D[]>();
+    this.scene.traverseVisible(o => { const id = o.userData.id; if (!id || !(o as THREE.Mesh).isMesh || !keep(id)) return; (groups.get(id) ?? groups.set(id, []).get(id)!).push(o); });
+    const ray = new THREE.Raycaster(); ray.camera = cam; const lines: string[] = []; let clean = 0, edge = 0; const blocking = new Map<string, string[]>();
+    const idOf = (o: THREE.Object3D | null): string | null => { while (o) { if (o.userData.id) return o.userData.id; o = o.parent; } return null; };
+    const fitOf = (id: string) => { let f: any = null; this.roomView.group.children.forEach(c => { if (c.userData.id === id && c.userData.fit) f = c.userData.fit; }); return f; };
+    for (const [id, objs] of groups) {
+      const box = new THREE.Box3(); objs.forEach(o => box.expandByObject(o)); if (box.isEmpty()) continue;
+      // how much of the box is inside the frame
+      const corners = [0, 1, 2, 3, 4, 5, 6, 7].map(i => new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
+      const ndc = corners.map(v => v.clone().project(cam)); if (ndc.every(v => v.z > 1 || v.z < -1)) continue;
+      const xs = ndc.map(v => v.x), ys = ndc.map(v => v.y);
+      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+      const area = (x1 - x0) * (y1 - y0); const ix = Math.max(0, Math.min(1, x1) - Math.max(-1, x0)), iy = Math.max(0, Math.min(1, y1) - Math.max(-1, y0));
+      const inFrame = area > 0 ? (ix * iy) / area : 0; if (inFrame < 0.02) continue;
+      if (inFrame < 0.25) { edge++; continue; } // barely in shot: counted, not listed
+      // hidden behind something: rays to 9 points of the box
+      const c0 = box.getCenter(new THREE.Vector3()); const pts = [c0, ...corners.map(v => v.clone().lerp(c0, 0.3))];
+      let seen = 0, tried = 0; const by = new Map<string, number>();
+      for (const pt of pts) {
+        const nd = pt.clone().project(cam); if (Math.abs(nd.x) > 1 || Math.abs(nd.y) > 1 || nd.z > 1) continue; tried++;
+        const dir = pt.clone().sub(cam.position); const dist = dir.length(); ray.set(cam.position, dir.normalize()); ray.far = dist + 0.05;
+        const hit = ray.intersectObjects(this.scene.children, true).find(h => { if ((h.object as any).isSprite) return false; let o: THREE.Object3D | null = h.object; while (o) { if (!o.visible) return false; o = o.parent; } return true; });
+        const hid = hit ? idOf(hit.object) : null;
+        if (!hit || hid === id || hit.distance >= dist - 0.08) { seen++; continue; }
+        const who = hid ?? 'scenery'; by.set(who, (by.get(who) ?? 0) + 1);
+      }
+      const notes: string[] = [];
+      if (inFrame < 0.97) notes.push(`${Math.round(inFrame * 100)}% in frame, cut off at the edge`);
+      if (tried && tried - seen >= 2) {
+        const top = [...by.entries()].sort((a, b) => b[1] - a[1])[0][0];
+        notes.push(`about ${Math.round((seen / tried) * 100)}% visible, blocked by ${top}`);
+        if (top !== 'scenery') (blocking.get(top) ?? blocking.set(top, []).get(top)!).push(id);
+      }
+      const fit = fitOf(id);
+      if (fit?.clipped?.length) notes.push(`text clipped on line${fit.clipped.length > 1 ? 's' : ''} ${fit.clipped.join(', ')}`);
+      if (fit?.dropped) notes.push(`${fit.dropped} line${fit.dropped > 1 ? 's' : ''} not shown (8 max)`);
+      if (fit?.fontPx && fit.fontPx < 24 && !fit.clipped?.length) notes.push(`text shrunk to ${fit.fontPx}px to fit`);
+      if (fit?.titleCut) notes.push('title cut after 2 lines');
+      if (fit?.textLinesDropped) notes.push(`text cut: ${fit.textLinesDropped} line${fit.textLinesDropped > 1 ? 's' : ''} not shown`);
+      if (notes.length) lines.push(`${id}: ${notes.join('; ')}`); else clean++;
+    }
+    for (const [who, ids] of blocking) if (who.startsWith('@')) lines.push(`${who}: in frame, blocking ${ids.join(', ')}`);
+    lines.push(`${clean} other object${clean === 1 ? '' : 's'} fully visible${edge ? `, ${edge} more only at the edge of the frame` : ''}`);
+    return lines.join('\n');
+  }
+
+  look(view: 'eyes' | 'user' | 'overview' | 'me' | 'face' | 'corner' = 'eyes', w = 768, h = 480, report = false): string {
     const cam = this.eyeCam; cam.aspect = w / h; cam.updateProjectionMatrix();
     if (view === 'user') { cam.position.copy(this.camera.position); cam.quaternion.copy(this.camera.quaternion); cam.fov = this.camera.fov; }
     else if (view === 'me') { cam.fov = 50; this.avatar.selfCamera(cam); }
@@ -255,7 +307,8 @@ export class Bench {
     else if (view === 'overview') { cam.fov = 50; cam.position.set(0, 15, 6); cam.lookAt(0, 0, 0); }
     else { cam.fov = 55; const s = this.state?.avatar; const tgt = (s && (this.resolve(s.pointAt) ?? this.resolve(s.lookAt) ?? (s.holding ? this.resolve(s.holding) : null))) ?? new THREE.Vector3(0, 0.3, 0); this.avatar.eyeCamera(cam, tgt); }
     cam.updateProjectionMatrix();
-    const hideSelf = view === 'eyes'; if (hideSelf) this.avatar.root.visible = this.avatar.limbs.visible = false;
+    const hideSelf = view === 'eyes' || view === 'corner' || view === 'overview'; if (hideSelf) this.avatar.root.visible = this.avatar.limbs.visible = false;
+    this.scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); this.lastReport = report ? this.visibility(cam) : '';
     const rt = new THREE.WebGLRenderTarget(w, h, { colorSpace: THREE.SRGBColorSpace } as any);
     this.renderer.setRenderTarget(rt); this.renderer.render(this.scene, cam); this.renderer.setRenderTarget(null);
     this.avatar.root.visible = this.avatar.limbs.visible = true;

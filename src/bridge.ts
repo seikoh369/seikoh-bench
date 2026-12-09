@@ -18,7 +18,7 @@ export function describe(k: Kernel) {
     wires: s.wires.map(w => ({ id: w.id, from: w.from, to: w.to, resistor: w.resistor, divider: w.divider })),
     avatar: s.avatar,
     max: { pointingAt: s.user.pointAt, lastQuestion: s.user.question || null },
-    room: { notes: s.room.notes.map(n => `${n.id}: ${n.title}`), boards: s.room.boards.map(b => `${b.id}: ${b.title} (${b.kind})`), decor: s.room.decor.map(d => `${d.id} ${d.kind} at ${d.x},${d.z}`), gallery: s.room.gallery.map(g => `${g.id}: ${g.name}`), lastVisit: s.room.visits[s.room.visits.length - 1] ?? null },
+    room: { notes: s.room.notes.map(n => `${n.id}: ${n.title}`), boards: s.room.boards.map(b => `${b.id}: ${b.title} (${b.kind})`), decor: s.room.decor.map(d => `${d.id} ${d.kind} at ${d.x},${d.z}`), gallery: s.room.gallery.map(g => `${g.id}: ${g.name}`), lastVisit: s.room.visits[s.room.visits.length - 1] ?? null, findings: s.room.findings.length },
     toolWall: WALL.map(w => ({ id: w.id, name: w.name, kind: w.kind, status: w.status, specs: w.specs, benchReady: !!w.bench })),
     layout: 'Tool wall (Max\'s real gear) hangs on the back wall at z=-8.8; stand near an item with move_to {near:"wall:<id>"}. Mat spans x,z -7..7. ESP32 board sits at the centre (x -2.6..2.6, z -1.4..1.4). Pin rows: top edge z=-1.2, bottom edge z=+1.2. Keep parts at least 1.8 from the board centre line.',
   };
@@ -33,7 +33,10 @@ export async function execute(k: Kernel, bench: Bench, tool: string, args: any, 
       const r = runChecks(k.state); run({ cmd: 'write', on: false });
       return { text: r.map(x => `[${x.level.toUpperCase()}] ${x.check}: ${x.title}${x.detail ? ' — ' + x.detail : ''}${x.fix ? ` (fix: ${x.fix.action} ${x.fix.target})` : ''}`).join('\n') };
     }
-    case 'look': return { text: `View: ${args.view ?? 'eyes'}`, image: bench.look(args.view ?? 'eyes') };
+    case 'look': {
+      const v = args.view ?? 'eyes'; const rep = args.report ?? ['corner', 'user', 'overview'].includes(v);
+      const image = bench.look(v, 768, 480, rep); return { text: `View: ${v}${bench.lastReport ? '\n' + bench.lastReport : ''}`, image };
+    }
     case 'undo': k.undo(who); return { text: 'Undone.' };
     case 'pin_code': return { text: pinCode(k.state) };
     case 'get_room': return { text: JSON.stringify(k.state.room, null, 1) };
@@ -44,8 +47,19 @@ export async function execute(k: Kernel, bench: Bench, tool: string, args: any, 
     }
     case 'show_user': run({ cmd: 'focus', target: args.target ?? null }); if (!args.target) bench.resetView(); await sleep(1200); return { text: args.target ? `The user's camera is on ${args.target}.` : "The user's view is reset." };
   }
+  const roomBefore = k.state.room;
   try { run({ cmd: tool, ...args } as Command); }
   catch (e) { if (e instanceof CommandError) throw e; throw new CommandError(String(e)); }
+  if (k.state.room !== roomBefore) { // room tools answer with what changed in the room
+    const out: string[] = [];
+    for (const c of ['notes', 'boards', 'decor', 'gallery', 'visits', 'findings'] as const) {
+      const was = new Map((roomBefore[c] as { id: string }[]).map(x => [x.id, JSON.stringify(x)])), now = (k.state.room[c] as { id: string; title?: string; name?: string }[]);
+      for (const x of now) { if (!was.has(x.id)) out.push(`added ${c}/${x.id}${x.title ? ` "${x.title}"` : x.name ? ` "${x.name}"` : ''}`); else if (was.get(x.id) !== JSON.stringify(x)) out.push(`updated ${c}/${x.id}`); }
+      const ids = new Set(now.map(x => x.id)); for (const id of was.keys()) if (!ids.has(id)) out.push(`removed ${c}/${id}`);
+    }
+    const r = k.state.room;
+    return { text: `OK. ${out.join(', ') || 'no change'}. Room: ${r.notes.length}/15 notes, ${r.boards.length}/4 boards, ${r.decor.length}/30 decor, ${r.gallery.length}/12 builds, ${r.findings.length} findings.` };
+  }
   // let the body finish moving so a following look() shows the result
   if (tool === 'move_to') { const t0 = performance.now(); while (performance.now() - t0 < 9000) { const p = bench.avatar.root.position, g = k.state.avatar.pos; if (Math.hypot(p.x - g[0], p.z - g[1]) < 0.06) break; await sleep(80); } }
   else if (['point_at', 'look_at', 'gesture', 'put_down'].includes(tool)) await sleep(700);

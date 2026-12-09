@@ -76,6 +76,7 @@ document.addEventListener('click', e => {
   if (t.id === 'undo') k.undo('You');
   if (t.id === 'view') { run({ cmd: 'focus', target: null }); run({ cmd: 'highlight', ids: [] }); bench.resetView(); }
   if (t.id === 'replay') playReplay();
+  if (t.id === 'replayVisit' && visitReplay) playReplay(visitReplay, '#replayVisit');
   if (t.id === 'toCorner') bench.showCorner();
   if (t.dataset.load) run({ cmd: 'load_build', id: t.dataset.load }, 'Max');
   if (t.id === 'roomRemove') { const id = t.dataset.id!; const r = k.state.room; run(r.notes.some(n => n.id === id) ? { cmd: 'unpin_note', id } : r.boards.some(b => b.id === id) ? { cmd: 'remove_board', id } : { cmd: 'remove_decor', id }, 'Max'); hideWall(); }
@@ -129,18 +130,24 @@ function showRoomItem(raw: string) {
 
 function walkTo(i: number) { const w = k.state.wires[i]; run({ cmd: 'walk', step: i }); run({ cmd: 'highlight', ids: [w.from] }); run({ cmd: 'focus', target: w.to }); }
 
-// Replays Claude's real session through the bridge (recorded from bridge/sessions/last-session.json)
-async function playReplay() {
+// Replays a recorded session through the bridge: Claude's v0.3 build (bundled), or the latest daily visit (from the shared room).
+// A visit replay starts from the room as it was before the visit and puts the real room back afterwards; nothing is saved meanwhile.
+let visitReplay: any = null;
+const SKIP = new Set(['look', 'get_scene', 'get_room', 'run_checks', 'wait_for_max', 'pin_code', 'show_user']);
+async function playReplay(rec: any = replay, btn = '#replay') {
   if (replaying) { replaying = false; return; }
-  replaying = true; bench.follow = true; $('#replay').textContent = 'Stop the replay'; document.body.classList.add('replaying');
-  const calls = (replay as any).calls as { t: number; tool: string; args: any }[];
+  const label = $(btn).textContent; let saved: Room | null = null;
+  replaying = true; bench.follow = true; $(btn).textContent = 'Stop the replay'; document.body.classList.add('replaying');
+  if (rec.startRoom) { saved = k.state.room; if (store) store.paused = true; run({ cmd: 'set_room', room: rec.startRoom }, 'replay'); }
+  const calls = rec.calls as { t: number; tool: string; args: any }[];
   for (let i = 0; i < calls.length && replaying; i++) {
-    const c = calls[i]; if (c.tool === 'look' || c.tool === 'get_scene') continue;
+    const c = calls[i]; if (SKIP.has(c.tool)) continue;
     try { await execute(k, bench, c.tool, c.args, 'Claude'); } catch (e) { /* a failed step in the original run: skip it */ }
     const gap = i + 1 < calls.length ? calls[i + 1].t - c.t : 0;
     await new Promise(r => setTimeout(r, Math.max(450, Math.min(1800, gap * 0.5))));
   }
-  replaying = false; bench.follow = false; $('#replay').textContent = 'Watch Claude build it'; document.body.classList.remove('replaying');
+  if (saved) { run({ cmd: 'set_room', room: saved }, 'replay'); if (store) store.paused = false; }
+  replaying = false; bench.follow = false; $(btn).textContent = label; document.body.classList.remove('replaying');
 }
 
 // ---------- start-up: the boot screen tracks the real steps ----------
@@ -183,10 +190,11 @@ async function playReplay() {
     if (run({ cmd: 'pin_note', title: t.value.trim(), text: x.value.trim(), color: 'blue' }, 'Max')) { t.value = ''; x.value = ''; toast('Pinned in Claude\'s corner'); }
   });
   store = new RoomStore(k, (_kind, note) => { $('#roomStatus').textContent = note; });
+  store.onReplay = r => { if (!r?.calls?.length) return; visitReplay = r; const b = $('#replayVisit') as HTMLButtonElement; b.hidden = false; if (!replaying) b.textContent = `Watch Claude's visit (${r.date ?? 'latest'})`; };
   lastRoom = k.state.room; drawCorner();
   if (import.meta.env.DEV) { connectBridge(k, bench, setBridge, room => store!.fromBridge(room)); store.useBridge(sendRoom); }
   else { setBridge('off'); store.startShared().then(ok => { if (!ok) store!.startBrowser(); }); }
-  (window as any).seikoh = { look: (v: any) => bench.look(v), run: (c: Command) => k.run(c, 'console'), summon: () => SEIKOH.egg(), pick: (id: string | null) => bench.onPick(id), state: () => k.state, corner: () => bench.showCorner() };
+  (window as any).seikoh = { look: (v: any) => bench.look(v), run: (c: Command) => k.run(c, 'console'), summon: () => SEIKOH.egg(), bench: () => bench, replay: (r: any) => playReplay(r, '#replayVisit'), pick: (id: string | null) => bench.onPick(id), state: () => k.state, corner: () => bench.showCorner() };
   await step(100, 'LIGHTING UP');
   await boot.finish();
   SEIKOH.mark(() => draw());

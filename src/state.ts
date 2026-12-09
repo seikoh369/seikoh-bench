@@ -42,10 +42,14 @@ export type Board = { id: string; title: string; kind: 'dashboard' | 'checklist'
 export type DecorKind = 'plant' | 'mug' | 'crate' | 'poster' | 'banner' | 'sigil' | 'imp' | 'lamp' | 'frame' | 'books';
 export type Decor = { id: string; kind: DecorKind; x: number; z: number; rot: number; scale: number; color?: string; text?: string; by: string };
 export type GalleryItem = { id: string; name: string; by: string; date: string; project: string; parts: Part[]; wires: Wire[] };
-export type Visit = { id: string; date: string; by: string; summary: string };
-export type Room = { notes: Note[]; boards: Board[]; decor: Decor[]; gallery: GalleryItem[]; visits: Visit[] };
-export const emptyRoom = (): Room => ({ notes: [], boards: [], decor: [], gallery: [], visits: [] });
-export const ROOM_LIMITS = { notes: 18, boards: 3, decor: 30, gallery: 12, visits: 30, text: 280, line: 60, lines: 8 };
+export type Visit = { id: string; date: string; by: string; summary: string; upTo?: number };
+export type FindingSource = 'vision' | 'checks' | 'data' | 'max';
+export type FindingKind = 'clipped' | 'hidden' | 'overlap' | 'wiring' | 'power' | 'pin' | 'other';
+/** a problem Claude caught, and where the catch came from (sight, the rule checks, the data, or Max) */
+export type Finding = { id: string; date: string; by: string; source: FindingSource; kind: FindingKind; target: string; what: string; fixed: boolean };
+export type Room = { notes: Note[]; boards: Board[]; decor: Decor[]; gallery: GalleryItem[]; visits: Visit[]; findings: Finding[] };
+export const emptyRoom = (): Room => ({ notes: [], boards: [], decor: [], gallery: [], visits: [], findings: [] });
+export const ROOM_LIMITS = { notes: 15, boards: 4, decor: 30, gallery: 12, visits: 30, findings: 100, text: 280, line: 60, lines: 8 };
 export const DECOR_KINDS: DecorKind[] = ['plant', 'mug', 'crate', 'poster', 'banner', 'sigil', 'imp', 'lamp', 'frame', 'books'];
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -138,6 +142,7 @@ export type Command =
   | { cmd: 'save_build'; name: string }
   | { cmd: 'load_build'; id: string }
   | { cmd: 'log_visit'; summary: string }
+  | { cmd: 'log_finding'; source: FindingSource; kind: FindingKind; target: string; what: string; fixed: boolean }
   | { cmd: 'set_room'; room: Room };
 
 export class CommandError extends Error {}
@@ -196,8 +201,22 @@ function roomCmd(s: SceneState, c: Command, who: string): SceneState | null {
       return set({ gallery: [...r.gallery, g].slice(-L.gallery) });
     }
     case 'load_build': { const g = r.gallery.find(x => x.id === c.id) ?? fail(`No build "${c.id}" in the gallery`); return { ...s, project: g.project, parts: g.parts, wires: g.wires, highlight: [], walkStep: null }; }
-    case 'log_visit': return set({ visits: [...r.visits, { id: nextId('v', r.visits.map(v => v.id)), date: today(), by, summary: clip(c.summary, 600) }].slice(-L.visits) });
-    case 'set_room': return { ...s, room: { ...emptyRoom(), ...c.room } };
+    case 'log_finding': {
+      const num = (id: string) => Number(id.replace(/\D/g, '')) || 0; const top = Math.max(0, ...r.findings.map(x => num(x.id)));
+      const f: Finding = { id: 'f' + (top + 1), date: today(), by, source: c.source, kind: c.kind, target: clip(c.target, 40), what: clip(c.what, 140), fixed: !!c.fixed };
+      return set({ findings: [...r.findings, f].slice(-L.findings) });
+    }
+    case 'log_visit': {
+      const num = (id: string) => Number(id.replace(/\D/g, '')) || 0;
+      const last = r.visits[r.visits.length - 1]; const since = last?.upTo ?? 0; // findings logged since the previous visit
+      const fresh = r.findings.filter(f => num(f.id) > since);
+      const count = (k: FindingSource) => fresh.filter(f => f.source === k).length;
+      const srcs = (['vision', 'checks', 'data', 'max'] as const).filter(k => count(k)).map(k => `${k} ${count(k)}`).join(', ');
+      const line = fresh.length ? ` Findings: ${fresh.length} (${srcs}), ${fresh.filter(f => f.fixed).length} fixed.` : '';
+      const upTo = Math.max(since, ...r.findings.map(f => num(f.id)));
+      return set({ visits: [...r.visits, { id: nextId('v', r.visits.map(v => v.id)), date: today(), by, summary: clip(c.summary, 600 - line.length) + line, upTo }].slice(-L.visits) });
+    }
+    case 'set_room': return { ...s, room: { ...emptyRoom(), ...c.room, findings: c.room.findings ?? [] } };
   }
   return null;
 }

@@ -1,3 +1,15 @@
+# v0.4b "Eyes that report" (9 Dec 2026)
+
+From the 9 Dec visit's proposal doc, approved by Max.
+
+- **Look report:** `look` on corner, user and overview now returns text beside the picture: anything cut off at the frame edge, anything hidden behind something (with what's blocking it), and board or note text that doesn't fit. Text fit is measured while each board and note is drawn.
+- **Bigger boards, four of them:** 900 px boards in a 2 × 2 block, so 60-character lines fit at full size (the text shrinks to fit only if it must, and the report says so). The scout gets a board and the power budget is back.
+- **Corkboard of 15 notes (5 × 3)** so no note slides under a board. The corner wall is longer to fit it all.
+- **Claude's body is hidden** in the corner and overview pictures, not just the eyes view.
+- **Room tools say what they changed** ("added boards/b4 \"POWER BUDGET\"") and how full the room is.
+- **Findings:** `log_finding` records each problem, where it was caught (vision, checks, data or Max) and whether it was fixed. `log_visit` adds the counts. Saved in the published bench as a sixth collection.
+- **Watch Claude's visit:** each visit saves its steps and starting room; the published bench shows a button that replays it and puts the real room back after. Nothing is saved while it plays.
+
 # v0.4a "Walk mode and Claude's corner" (8 Dec 2026)
 
 - **Walk mode** replaces the orbit camera, as Max asked: walk at Claude's height, fly up and down like Minecraft creative, no zooming. Keys and drag on a laptop; a thumb stick, ▲ ▼ and drag on a phone. When something is focused (a check's "Show me", the wiring walkthrough) the view glides over to it once; any move of yours stops the glide. During a replay the view turns to follow Claude while you're idle.
