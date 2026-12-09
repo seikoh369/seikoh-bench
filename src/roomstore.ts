@@ -6,7 +6,7 @@ import type { Kernel, Room } from './state';
 import { emptyRoom } from './state';
 
 type Coll = keyof Room;
-const COLLS: Coll[] = ['notes', 'boards', 'decor', 'gallery', 'visits'];
+const COLLS: Coll[] = ['notes', 'boards', 'decor', 'gallery', 'visits', 'findings'];
 export type StoreKind = 'shared' | 'laptop' | 'browser' | 'none';
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 const num = (id: string) => Number(id.match(/(\d+)$/)?.[1] ?? 0);
@@ -14,6 +14,8 @@ const sortItems = <T extends { id: string }>(a: T[]) => [...a].sort((x, y) => x.
 const LS = 'seikoh-room-v1';
 
 export class RoomStore {
+  /** while a replay plays, room changes are shown but never saved */
+  paused = false; onReplay: ((r: any) => void) | null = null;
   kind: StoreKind = 'none'; private db: any = null; private remote = {} as Record<Coll, Map<string, string>>; private ready = false;
   private queue: Promise<void> = Promise.resolve(); private sendBridge: ((room: Room) => void) | null = null;
   constructor(private k: Kernel, private onStatus: (kind: StoreKind, note: string) => void) {}
@@ -38,6 +40,9 @@ export class RoomStore {
         }, () => this.onStatus('shared', 'The shared room could not be read.'));
       } catch { this.onStatus('shared', 'The shared room could not be read.'); return true; }
     }
+    try { // the latest visit's recording, for "Watch Claude's visit"
+      db.collection('replays').onSnapshot((snap: any) => { if (snap.metadata?.fromCache) return; const d = snap.docs.find((x: any) => x.id === 'latest'); if (d) this.onReplay?.(d.data()); }, () => {});
+    } catch {}
     return true;
   }
   /** laptop: the bridge keeps room.json; it sends the saved room when the bench connects */
@@ -46,7 +51,8 @@ export class RoomStore {
     try { const raw = localStorage.getItem(LS); if (raw) this.k.run({ cmd: 'set_room', room: { ...emptyRoom(), ...JSON.parse(raw) } }, 'saved room'); } catch {}
     this.ready = true; this.onStatus('laptop', 'Saved on this laptop (bridge/sessions/room.json, plus this browser).');
   }
-  fromBridge(room: Room) { if (JSON.stringify(room) !== JSON.stringify(this.k.state.room)) this.k.run({ cmd: 'set_room', room: { ...emptyRoom(), ...room } }, 'saved room'); }
+  fromBridge(room: Room) {
+    if (this.paused) return; if (JSON.stringify(room) !== JSON.stringify(this.k.state.room)) this.k.run({ cmd: 'set_room', room: { ...emptyRoom(), ...room } }, 'saved room'); }
   startBrowser() {
     this.kind = 'browser'; this.ready = true;
     try { const raw = localStorage.getItem(LS); if (raw) this.k.run({ cmd: 'set_room', room: { ...emptyRoom(), ...JSON.parse(raw) } }, 'saved room'); this.onStatus('browser', 'Saved in this browser only.'); }
@@ -54,6 +60,7 @@ export class RoomStore {
   }
 
   private pull() { // remote → kernel, only if different
+    if (this.paused) return;
     const room = emptyRoom() as any;
     for (const c of COLLS) room[c] = sortItems([...this.remote[c].values()].map(j => JSON.parse(j)));
     if (JSON.stringify(room) !== JSON.stringify(this.k.state.room)) this.k.run({ cmd: 'set_room', room }, 'shared room');
@@ -61,7 +68,7 @@ export class RoomStore {
 
   /** call after every change; writes only what changed */
   changed(room: Room) {
-    if (!this.ready) return;
+    if (!this.ready || this.paused) return;
     if (this.kind === 'laptop') { this.sendBridge?.(room); try { localStorage.setItem(LS, JSON.stringify(room)); } catch {} return; }
     if (this.kind === 'browser') { try { localStorage.setItem(LS, JSON.stringify(room)); } catch {} return; }
     if (this.kind !== 'shared') return;

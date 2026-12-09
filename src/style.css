@@ -118,3 +118,4 @@ body.touch .walk-hint { top: auto; bottom: 22px; white-space: normal; text-align
 .walkpad .lift button { width: 52px; height: 52px; }
 .note-form { display: grid; gap: 6px; margin-top: 8px; }
 .note-form input, .note-form textarea { width: 100%; font: inherit; font-size: 14px; background: #0b0f1a; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+[hidden] { display: none !important; }

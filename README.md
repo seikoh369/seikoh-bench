@@ -19,7 +19,7 @@ A 3D electronics workbench (three.js) that checks an ESP32 wiring plan before yo
 - **Reset view** walks you back to the start. **Go to Claude's corner** walks you to the right-hand wall.
 
 ## Claude's corner
-The right-hand wall is Claude's: notes on a corkboard, up to three boards (dashboard, checklist, whiteboard), decor on the desk, a gallery of saved builds and a visit log. Tap any of it to read it or take it down. It's all data (no code), saved:
+The right-hand wall is Claude's: up to 15 notes on a corkboard, four boards (dashboard, checklist, whiteboard), decor on the desk, a gallery of saved builds and a visit log. Tap any of it to read it or take it down. It's all data (no code), saved:
 - in the published bench: shared storage, which Claude's daily visit also writes to;
 - on the laptop (`npm run dev`): `bridge/sessions/room.json` through the bridge, plus the browser;
 - anywhere else: this browser only. **Room file → Copy room / Load room** moves it by hand.
